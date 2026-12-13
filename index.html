@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MangaType — Manhwa Translation Studio</title>
+<style>
+:root{--ink:#292333;--muted:#81788a;--pink:#e8bfd2;--pink2:#f7eaf0;--panel:#fff;--line:#e9e3eb;--bg:#f7f5f8;--accent:#8b5874}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Myanmar",sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:10px 13px;background:var(--ink);color:white}button.secondary{background:#f1edf3;color:var(--ink);border:1px solid var(--line)}button:disabled{opacity:.45;cursor:not-allowed}
+header{height:68px;background:#211c2c;color:white;display:flex;align-items:center;justify-content:space-between;padding:0 22px;gap:12px}
+.brand{display:flex;align-items:center;gap:11px}.logo{width:38px;height:38px;border-radius:11px;background:var(--pink);color:#39283a;display:grid;place-items:center;font-size:20px}.brand strong{display:block;font-size:17px}.brand small{color:#c9bdcf}
+main{max-width:1440px;margin:auto;padding:18px;display:grid;grid-template-columns:245px minmax(0,1fr) 270px;gap:15px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;min-width:0}.panel h3{font-size:14px;margin:0 0 13px}.muted{color:var(--muted);font-size:12px}.section{border-top:1px solid var(--line);padding-top:13px;margin-top:13px}.toolgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.toolgrid button{min-height:66px;display:flex;flex-direction:column;gap:5px;align-items:center;justify-content:center;font-size:12px}.toolgrid button.active{background:var(--accent);color:white}.field{display:grid;gap:6px;margin:11px 0}.field label{font-size:12px;color:#62596b}.field input[type=text],.field input[type=number],.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px;background:white;color:var(--ink)}input[type=color]{width:100%;height:36px;border:1px solid var(--line);border-radius:8px;background:white;padding:3px}
+.checkrow{display:flex;align-items:center;gap:8px;font-size:12px;margin:9px 0}.row{display:flex;gap:8px;align-items:center}.row>*{min-width:0;flex:1}
+.center{display:flex;flex-direction:column;gap:12px}.toolbar{display:flex;flex-wrap:wrap;gap:7px;align-items:center}.toolbar button{padding:8px 11px;font-size:12px}.toolbar .spacer{flex:1}.canvas-wrap{background:#eeeaf0;border:1px dashed #d5cbd9;border-radius:15px;min-height:520px;display:flex;align-items:center;justify-content:center;overflow:auto;padding:18px;position:relative}
+#stage{position:relative;display:inline-block;line-height:0;max-width:100%;box-shadow:0 5px 25px #2c20301c;background:white}
+#pageImage{display:block;max-width:100%;max-height:72vh;width:auto;height:auto;user-select:none;-webkit-user-drag:none}
+#overlay{position:absolute;inset:0;overflow:hidden}
+.text-item{position:absolute;min-width:35px;max-width:85%;padding:3px 5px;line-height:1.35;white-space:pre-wrap;word-break:break-word;cursor:move;touch-action:none;transform-origin:center;user-select:none;border:1px dashed transparent}
+.text-item.selected{border:1px dashed var(--accent);outline:1px solid #fff}
+.text-item .handle{position:absolute;width:9px;height:9px;background:var(--accent);border:1px solid white;right:-5px;bottom:-5px;border-radius:50%;display:none}
+.text-item.selected .handle{display:block}
+.empty{color:#7d7383;text-align:center;max-width:260px;line-height:1.6}.empty .big{font-size:38px;margin-bottom:8px}
+.pages{display:flex;gap:8px;overflow:auto;padding:2px}.thumb{width:65px;height:78px;object-fit:cover;border:2px solid transparent;border-radius:7px;cursor:pointer;background:#eee}.thumb.active{border-color:var(--accent)}
+.notice{background:var(--pink2);color:#70465f;padding:10px;border-radius:9px;font-size:12px;line-height:1.5}
+@media(max-width:980px){main{grid-template-columns:210px minmax(0,1fr)}.right{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:14px}.right h3{grid-column:1/-1}}
+@media(max-width:650px){header{padding:0 13px}main{display:flex;flex-direction:column;padding:10px}.left{order:2}.center{order:1}.right{order:3;display:block}.canvas-wrap{min-height:340px;padding:8px}#pageImage{max-height:65vh}.toolbar button{padding:8px;font-size:11px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="logo">✦</div><div><strong>MangaType</strong><small>Manhwa Translation Studio</small></div></div>
+ <div class="row" style="flex:0 1 auto"><button class="secondary" id="saveProject">Save project</button><button id="exportBtn">Export PNG</button><button id="exportZipBtn">Export ZIP</button></div>
+</header>
+<main>
+ <aside class="panel left">
+  <h3>Project & Pages</h3>
+  <div class="field"><label>Project name</label><input id="projectName" type="text" value="My Manhwa Project"></div>
+  <label class="notice" style="display:block;cursor:pointer;text-align:center">＋ Upload Manhwa Images<input id="imageInput" type="file" accept="image/*" multiple hidden></label>
+  <p class="muted">ပုံများကို တစ်ပုံချင်း သို့မဟုတ် အများကြီး တစ်ခါတည်း ထည့်နိုင်ပါတယ်။</p>
+  <div class="section"><h3>Pages</h3><div id="pages" class="pages"><span class="muted">ပုံတင်ပြီးနောက် ဒီနေရာမှာ ပြပါမယ်။</span></div></div>
+  <div class="section"><h3>Tools</h3>
+   <div class="toolgrid">
+    <button id="addText" class="active">＋<span>Add Text</span></button>
+    <button id="selectTool" class="secondary">↖<span>Select / Move</span></button>
+    <button id="deleteText" class="secondary">⌫<span>Delete Text</span></button>
+    <button id="clearText" class="secondary">▤<span>Clear Page Text</span></button>
+   </div>
+  </div>
+  <div class="section"><h3>History</h3><div class="row"><button class="secondary" id="undoBtn">↶ Undo</button><button class="secondary" id="redoBtn">↷ Redo</button></div></div>
+ </aside>
+ <section class="center">
+  <div class="panel toolbar">
+   <button class="secondary" id="zoomOut">−</button><button class="secondary" id="zoomLabel">100%</button><button class="secondary" id="zoomIn">＋</button>
+   <span class="spacer"></span><span class="muted" id="pageStatus">No image loaded</span>
+  </div>
+  <div class="canvas-wrap" id="canvasWrap">
+   <div class="empty"><div class="big">▧</div><strong>Manhwa ပုံတင်ပါ</strong><br>ဘယ်ဘက်က Upload Manhwa Images ကိုနှိပ်ပြီး စတင်နိုင်ပါတယ်။</div>
+   <div id="stage" hidden><img id="pageImage" alt="Manhwa page"><div id="overlay"></div></div>
+  </div>
+  <div class="panel"><div class="row" style="justify-content:space-between"><strong style="font-size:13px">Editing tips</strong><span class="muted">Manual lettering</span></div><p class="muted">Add Text ကိုနှိပ်ပြီး ပုံပေါ်က နေရာကိုနှိပ်ပါ။ စာသားကို ဆွဲရွှေ့နိုင်ပြီး ညာဘက်မှာ စာလုံးပုံစံကို ပြင်နိုင်ပါတယ်။</p></div>
+ </section>
+ <aside class="panel right">
+  <div>
+   <h3>Text Settings</h3>
+   <div class="field"><label>Text content</label><textarea id="textContent" rows="4" placeholder="မြန်မာစာ ရိုက်ထည့်ပါ..."></textarea></div>
+   <div class="field"><label>Font family</label><select id="fontFamily"><option value="system-ui">System default</option><option value="Noto Sans Myanmar">Noto Sans Myanmar</option><option value="Myanmar Text">Myanmar Text</option><option value="Padauk">Padauk</option><option value="customFont">Uploaded custom font</option></select></div>
+   <div class="field"><label>Upload your Myanmar font (.ttf / .otf / .woff2)</label><input id="fontInput" type="file" accept=".ttf,.otf,.woff,.woff2"></div>
+   <div class="row"><div class="field"><label>Font size (px)</label><input id="fontSize" type="number" min="8" max="160" value="24"></div><div class="field"><label>Rotation (°)</label><input id="rotation" type="number" min="-180" max="180" value="0"></div></div>
+   <div class="row"><div class="field"><label>Text color</label><input id="textColor" type="color" value="#222222"></div><div class="field"><label>Background</label><input id="bgColor" type="color" value="#ffffff"></div></div>
+   <label class="checkrow"><input id="bold" type="checkbox"> Bold</label>
+   <label class="checkrow"><input id="italic" type="checkbox"> Italic</label>
+   <label class="checkrow"><input id="backgroundOn" type="checkbox" checked> Background အဖြူရောင် ဖုံးမယ်</label>
+   <div class="field"><label>Background opacity</label><input id="bgOpacity" type="range" min="0" max="100" value="100"></div>
+   <div class="field"><label>Text alignment</label><select id="alignment"><option value="center">Center</option><option value="left">Left</option><option value="right">Right</option></select></div>
+   <div class="field"><label>Line spacing</label><input id="lineHeight" type="number" min="0.8" max="2.5" step=".1" value="1.35"></div>
+  </div>
+  <div class="section"><h3>Selected text</h3><p class="muted" id="selectionStatus">စာသားတစ်ခုကို ရွေးချယ်ပါ။</p><button class="secondary" id="duplicateText" style="width:100%">Duplicate selected text</button></div>
+  <div class="section notice">သတိပြုရန် — Project ကို Save လုပ်ထားလျှင် ဒီ Browser ရဲ့ Local Storage ထဲမှာပဲ သိမ်းဆည်းထားမှာဖြစ်ပါတယ်။ Browser data ကို ဖျက်ပါက project ပျောက်နိုင်တဲ့အတွက် Export လုပ်ထားပါ။</div>
+ </aside>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let pages=[],current=0,selected=null,tool='add',zoom=1,fontUrl=null,history=[],historyIndex=-1,drag=null;
+const stage=$('stage'),overlay=$('overlay'),img=$('pageImage');
+function snapshot(){if(!pages[current])return;const p=pages[current];return JSON.stringify(p.items)}
+function pushHistory(){if(!pages[current])return;const s=snapshot();history=history.slice(0,historyIndex+1);history.push(s);historyIndex=history.length-1;updateHistory()}
+function updateHistory(){$('undoBtn').disabled=historyIndex<=0;$('redoBtn').disabled=historyIndex>=history.length-1}
+function saveCurrent(){if(pages[current])pages[current].items=[...overlay.querySelectorAll('.text-item')].map(el=>({...el.dataset, x:parseFloat(el.style.left)||0,y:parseFloat(el.style.top)||0,w:el.offsetWidth, h:el.offsetHeight}))}
+function loadPage(i){saveCurrent();current=i;selected=null;const p=pages[i];img.src=p.url;stage.hidden=false;$('canvasWrap').querySelector('.empty')?.remove();img.onload=()=>{fitStage();renderItems();};$('pageStatus').textContent=`Page ${i+1} / ${pages.length}`;renderPages();history=[];historyIndex=-1;pushHistory()}
+function fitStage(){const naturalW=img.naturalWidth,naturalH=img.naturalHeight;if(!naturalW)return;const maxW=Math.max(200,$('canvasWrap').clientWidth-40);const maxH=window.innerHeight*.72;const scale=Math.min(maxW/naturalW,maxH/naturalH,1)*zoom;stage.style.width=(naturalW*scale)+'px';stage.style.height=(naturalH*scale)+'px';img.style.width='100%';img.style.height='100%';overlay.style.width='100%';overlay.style.height='100%';}
+function renderPages(){$('pages').innerHTML='';pages.forEach((p,i)=>{const t=document.createElement('img');t.className='thumb'+(i===current?' active':'');t.src=p.url;t.title='Page '+(i+1);t.onclick=()=>loadPage(i);$('pages').append(t)})}
+function makeItem(data={}){const el=document.createElement('div');el.className='text-item';el.textContent=data.text||'မြန်မာစာ';el.dataset.text=data.text||'မြန်မာစာ';el.dataset.font=data.font||'system-ui';el.dataset.size=data.size||24;el.dataset.color=data.color||'#222222';el.dataset.bg=data.bg||'#ffffff';el.dataset.bgOn=data.bgOn??'true';el.dataset.opacity=data.opacity??100;el.dataset.bold=data.bold??'false';el.dataset.italic=data.italic??'false';el.dataset.align=data.align||'center';el.dataset.line=data.line||1.35;el.dataset.rotation=data.rotation||0;el.style.left=(data.x??35)+'%';el.style.top=(data.y??35)+'%';el.style.fontFamily=el.dataset.font==='customFont'?'UploadedCustom':el.dataset.font;el.style.fontSize=el.dataset.size+'px';el.style.color=el.dataset.color;el.style.background=el.dataset.bgOn==='true'?hexToRgba(el.dataset.bg,el.dataset.opacity/100):'transparent';el.style.fontWeight=el.dataset.bold==='true'?'bold':'normal';el.style.fontStyle=el.dataset.italic==='true'?'italic':'normal';el.style.textAlign=el.dataset.align;el.style.lineHeight=el.dataset.line;el.style.transform=`rotate(${el.dataset.rotation}deg)`;const h=document.createElement('span');h.className='handle';el.append(h);el.addEventListener('pointerdown',e=>{if(e.target===h){e.stopPropagation();return}e.preventDefault();selectItem(el);drag={el,x:e.clientX,y:e.clientY,left:parseFloat(el.style.left),top:parseFloat(el.style.top)};el.setPointerCapture(e.pointerId)});el.addEventListener('pointermove',e=>{if(!drag||drag.el!==el)return;const r=overlay.getBoundingClientRect();el.style.left=(drag.left+(e.clientX-drag.x)/r.width*100)+'%';el.style.top=(drag.top+(e.clientY-drag.y)/r.height*100)+'%'});el.addEventListener('pointerup',()=>{if(drag?.el===el){drag=null;saveCurrent();pushHistory()}});el.addEventListener('click',e=>{e.stopPropagation();selectItem(el)});overlay.append(el);return el}
+function renderItems(){overlay.innerHTML='';(pages[current].items||[]).forEach(d=>makeItem(d));selected=null;$('selectionStatus').textContent='စာသားတစ်ခုကို ရွေးချယ်ပါ။'}
+function selectItem(el){if(selected)selected.classList.remove('selected');selected=el;el.classList.add('selected');syncControls()}
+function syncControls(){if(!selected)return;const d=selected.dataset;$('textContent').value=d.text;$('fontFamily').value=d.font;$('fontSize').value=d.size;$('rotation').value=d.rotation;$('textColor').value=d.color;$('bgColor').value=d.bg;$('bold').checked=d.bold==='true';$('italic').checked=d.italic==='true';$('backgroundOn').checked=d.bgOn==='true';$('bgOpacity').value=d.opacity;$('alignment').value=d.align;$('lineHeight').value=d.line;$('selectionStatus').textContent='စာသားကို ရွေးထားသည်။'}
+function applySettings(){if(!selected)return;const d=selected.dataset;d.text=$('textContent').value;d.font=$('fontFamily').value;d.size=$('fontSize').value;d.rotation=$('rotation').value;d.color=$('textColor').value;d.bg=$('bgColor').value;d.bold=$('bold').checked;d.italic=$('italic').checked;d.bgOn=$('backgroundOn').checked;d.opacity=$('bgOpacity').value;d.align=$('alignment').value;d.line=$('lineHeight').value;selected.textContent=d.text;const h=document.createElement('span');h.className='handle';selected.append(h);selected.style.fontFamily=d.font==='customFont'?'UploadedCustom':d.font;selected.style.fontSize=d.size+'px';selected.style.color=d.color;selected.style.background=d.bgOn==='true'?hexToRgba(d.bg,d.opacity/100):'transparent';selected.style.fontWeight=d.bold==='true'?'bold':'normal';selected.style.fontStyle=d.italic==='true'?'italic':'normal';selected.style.textAlign=d.align;selected.style.lineHeight=d.line;selected.style.transform=`rotate(${d.rotation}deg)`;}
+function hexToRgba(hex,a){const n=parseInt(hex.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}
+['textContent','fontFamily','fontSize','rotation','textColor','bgColor','bold','italic','backgroundOn','bgOpacity','alignment','lineHeight'].forEach(id=>$(id).addEventListener('input',()=>{applySettings()}));
+$('imageInput').onchange=e=>{[...e.target.files].forEach(f=>{const url=URL.createObjectURL(f);pages.push({name:f.name,url,items:[]})});if(pages.length)loadPage(pages.length-1);e.target.value=''};
+$('addText').onclick=()=>{tool='add';$('addText').classList.add('active');$('selectTool').classList.remove('active')};
+$('selectTool').onclick=()=>{tool='select';$('selectTool').classList.add('active');$('addText').classList.remove('active')};
+overlay.onclick=e=>{if(e.target!==overlay)return;if(tool==='add'){const r=overlay.getBoundingClientRect();const el=makeItem({x:(e.clientX-r.left)/r.width*100,y:(e.clientY-r.top)/r.height*100});selectItem(el);saveCurrent();pushHistory()}else if(selected){selected.classList.remove('selected');selected=null}};
+$('deleteText').onclick=()=>{if(selected){selected.remove();selected=null;saveCurrent();pushHistory();$('selectionStatus').textContent='စာသားဖျက်ပြီးပါပြီ။'}};
+$('clearText').onclick=()=>{overlay.innerHTML='';selected=null;saveCurrent();pushHistory()};
+$('duplicateText').onclick=()=>{if(!selected)return;const d={...selected.dataset,x:(parseFloat(selected.style.left)||0)+3,y:(parseFloat(selected.style.top)||0)+3};const el=makeItem(d);selectItem(el);saveCurrent();pushHistory()};
+$('fontInput').onchange=e=>{const f=e.target.files[0];if(!f)return;if(fontUrl)URL.revokeObjectURL(fontUrl);fontUrl=URL.createObjectURL(f);const ff=new FontFace('UploadedCustom',`url(${fontUrl})`);ff.load().then(face=>{document.fonts.add(face);$('fontFamily').value='customFont';if(selected){selected.dataset.font='customFont';applySettings()}alert('Custom font loaded for this session.')}).catch(()=>alert('ဒီဖောင့်ဖိုင်ကို ဖွင့်မရပါ။ TTF / OTF / WOFF2 ဖိုင်ဖြင့် ထပ်စမ်းပါ။'))};
+$('zoomIn').onclick=()=>{zoom=Math.min(zoom+.1,2);fitStage();$('zoomLabel').textContent=Math.round(zoom*100)+'%'};
+$('zoomOut').onclick=()=>{zoom=Math.max(.3,zoom-.1);fitStage();$('zoomLabel').textContent=Math.round(zoom*100)+'%'};
+$('zoomLabel').onclick=()=>{zoom=1;fitStage();$('zoomLabel').textContent='100%'};
+$('undoBtn').onclick=()=>{if(historyIndex<=0)return;historyIndex--;pages[current].items=JSON.parse(history[historyIndex]);renderItems();updateHistory()};
+$('redoBtn').onclick=()=>{if(historyIndex>=history.length-1)return;historyIndex++;pages[current].items=JSON.parse(history[historyIndex]);renderItems();updateHistory()};
+$('saveProject').onclick=()=>{if(!pages.length){alert('အရင်ဆုံး ပုံတင်ပါ။');return}saveCurrent();const payload={name:$('projectName').value,pages:pages.map(p=>({name:p.name,url:p.url,items:p.items}))};try{localStorage.setItem('mangatype-project',JSON.stringify(payload));alert('Project ကို ဒီ Browser ထဲမှာ သိမ်းပြီးပါပြီ။')}catch(e){alert('ပုံဖိုင်များကြောင့် Browser storage မလုံလောက်နိုင်ပါ။ PNG အဖြစ် Export လုပ်ထားပါ။')}};
+async function renderPageCanvas(page){
+ const source=new Image(); source.src=page.url;
+ await new Promise((resolve,reject)=>{source.onload=resolve;source.onerror=reject});
+ const c=document.createElement('canvas');c.width=source.naturalWidth;c.height=source.naturalHeight;
+ const ctx=c.getContext('2d');ctx.drawImage(source,0,0,c.width,c.height);
+ for(const d of (page.items||[])){
+  const x=(parseFloat(d.x)||0)/100*c.width,y=(parseFloat(d.y)||0)/100*c.height;
+  const scale=c.width/source.naturalWidth,fs=(parseFloat(d.size)||24)*scale;
+  ctx.save();ctx.translate(x,y);ctx.rotate((parseFloat(d.rotation)||0)*Math.PI/180);
+  ctx.font=`${d.italic==='true'?'italic ':''}${d.bold==='true'?'bold ':''}${fs}px "${d.font==='customFont'?'UploadedCustom':(d.font||'system-ui')}"`;
+  ctx.textAlign=d.align||'center';ctx.textBaseline='top';
+  const lines=(d.text||'').split('\\n'),lineH=fs*parseFloat(d.line||1.35);
+  for(const line of lines){
+   const m=ctx.measureText(line),bx=(d.align==='left'?0:d.align==='right'?-m.width:-m.width/2);
+   if(d.bgOn==='true'){ctx.fillStyle=hexToRgba(d.bg||'#ffffff',(parseFloat(d.opacity??100))/100);ctx.fillRect(bx-3,-2,m.width+6,lineH)}
+   ctx.fillStyle=d.color||'#222222';ctx.fillText(line,0,0);ctx.translate(0,lineH);
+  }
+  ctx.restore();
+ }
+ return new Promise(resolve=>c.toBlob(resolve,'image/png'));
+}
+$('exportBtn').onclick=async()=>{
+ if(!pages[current]){alert('အရင်ဆုံး ပုံတင်ပါ။');return}
+ saveCurrent();const blob=await renderPageCanvas(pages[current]);const a=document.createElement('a');
+ a.download=`${$('projectName').value||'manhwa'}-page-${current+1}.png`;a.href=URL.createObjectURL(blob);a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+};
+function crc32(bytes){let c=0xffffffff;for(const b of bytes){c^=b;for(let k=0;k<8;k++)c=(c>>>1)^((c&1)?0xedb88320:0)}return (c^0xffffffff)>>>0}
+function zipStored(files){
+ const enc=new TextEncoder(),local=[],central=[];let offset=0;
+ for(const file of files){
+  const name=enc.encode(file.name),data=new Uint8Array(file.data),crc=crc32(data);
+  const lh=new Uint8Array(30+name.length),lv=new DataView(lh.buffer);
+  lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(6,0x0800,true);
+  lv.setUint32(14,crc,true);lv.setUint32(18,data.length,true);lv.setUint32(22,data.length,true);lv.setUint16(26,name.length,true);lh.set(name,30);
+  local.push(lh,data);
+  const ch=new Uint8Array(46+name.length),cv=new DataView(ch.buffer);
+  cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0x0800,true);
+  cv.setUint32(16,crc,true);cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);
+  cv.setUint16(28,name.length,true);cv.setUint32(42,offset,true);ch.set(name,46);central.push(ch);offset+=lh.length+data.length;
+ }
+ const centralSize=central.reduce((n,x)=>n+x.length,0),end=new Uint8Array(22),ev=new DataView(end.buffer);
+ ev.setUint32(0,0x06054b50,true);ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);
+ ev.setUint32(12,centralSize,true);ev.setUint32(16,offset,true);
+ return new Blob([...local,...central,end],{type:'application/zip'});
+}
+$('exportZipBtn').onclick=async()=>{
+ if(!pages.length){alert('အရင်ဆုံး Manhwa ပုံတွေ Upload လုပ်ပါ။');return}
+ saveCurrent();const btn=$('exportZipBtn');btn.disabled=true;btn.textContent='Preparing ZIP…';
+ try{
+  const files=[];
+  for(let i=0;i<pages.length;i++){
+   const blob=await renderPageCanvas(pages[i]);const bytes=new Uint8Array(await blob.arrayBuffer());
+   files.push({name:`page-${String(i+1).padStart(3,'0')}.png`,data:bytes});
+  }
+  const zip=zipStored(files),url=URL.createObjectURL(zip),a=document.createElement('a');
+  a.href=url;a.download=`${$('projectName').value||'manhwa'}-pages.zip`;a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),5000);
+ }catch(err){console.error(err);alert('ZIP ဖိုင်ဖန်တီးရာမှာ အမှားဖြစ်သွားပါတယ်။ ပုံတွေကို ထပ်တင်ပြီး စမ်းကြည့်ပါ။')}
+ finally{btn.disabled=false;btn.textContent='Export ZIP'}
+};
+window.addEventListener('resize',()=>{if(pages[current])fitStage()});
+</script>
+</body></html>
