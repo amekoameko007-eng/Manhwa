@@ -8,8 +8,9 @@
 :root{--ink:#292333;--muted:#81788a;--pink:#e8bfd2;--pink2:#f7eaf0;--panel:#fff;--line:#e9e3eb;--bg:#f7f5f8;--accent:#8b5874}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Myanmar",sans-serif}
 button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:10px 13px;background:var(--ink);color:white}button.secondary{background:#f1edf3;color:var(--ink);border:1px solid var(--line)}button:disabled{opacity:.45;cursor:not-allowed}
-header{height:68px;background:#211c2c;color:white;display:flex;align-items:center;justify-content:space-between;padding:0 22px;gap:12px}
-.brand{display:flex;align-items:center;gap:11px}.logo{width:38px;height:38px;border-radius:11px;background:var(--pink);color:#39283a;display:grid;place-items:center;font-size:20px}.brand strong{display:block;font-size:17px}.brand small{color:#c9bdcf}
+header{min-height:68px;background:#211c2c;color:white;display:flex;align-items:center;justify-content:space-between;padding:8px 18px;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}.logo{width:36px;height:36px;border-radius:11px;background:var(--pink);color:#39283a;display:grid;place-items:center;font-size:19px;flex-shrink:0}.brand strong{display:block;font-size:16px;white-space:nowrap}.brand small{color:#c9bdcf;font-size:11px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.header-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.header-actions button{padding:8px 10px;font-size:12px;white-space:nowrap}
 main{max-width:1440px;margin:auto;padding:18px;display:grid;grid-template-columns:245px minmax(0,1fr) 270px;gap:15px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;min-width:0}.panel h3{font-size:14px;margin:0 0 13px}.muted{color:var(--muted);font-size:12px}.section{border-top:1px solid var(--line);padding-top:13px;margin-top:13px}.toolgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.toolgrid button{min-height:66px;display:flex;flex-direction:column;gap:5px;align-items:center;justify-content:center;font-size:12px}.toolgrid button.active{background:var(--accent);color:white}.field{display:grid;gap:6px;margin:11px 0}.field label{font-size:12px;color:#62596b}.field input[type=text],.field input[type=number],.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px;background:white;color:var(--ink)}input[type=color]{width:100%;height:36px;border:1px solid var(--line);border-radius:8px;background:white;padding:3px}
 .checkrow{display:flex;align-items:center;gap:8px;font-size:12px;margin:9px 0}.row{display:flex;gap:8px;align-items:center}.row>*{min-width:0;flex:1}
@@ -17,22 +18,27 @@ main{max-width:1440px;margin:auto;padding:18px;display:grid;grid-template-column
 .canvas-wrap{background:#eeeaf0;border:1px dashed #d5cbd9;border-radius:15px;min-height:520px;max-height:78vh;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:18px;position:relative}
 #stage{position:relative;display:inline-block;line-height:0;box-shadow:0 5px 25px #2c20301c;background:white;flex-shrink:0}
 #pageImage{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
-#overlay{position:absolute;inset:0;overflow:hidden}
-.text-item{position:absolute;min-width:48px;max-width:95%;padding:4px 6px;line-height:1.35;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;cursor:move;touch-action:none;transform-origin:center;user-select:none;border:1px dashed transparent}
-.text-item.selected{border:1px dashed var(--accent);outline:1px solid #fff}
-.text-item .handle{position:absolute;width:12px;height:12px;background:var(--accent);border:2px solid white;right:-6px;bottom:-6px;border-radius:50%;display:none;cursor:ew-resize;touch-action:none}
+#overlay{position:absolute;inset:0;overflow:visible}
+.text-item{position:absolute;min-width:44px;max-width:95%;padding:4px 6px;line-height:1.35;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;cursor:move;touch-action:none;transform-origin:center;user-select:none;border:1.5px dashed transparent}
+.text-item.selected{border:1.5px dashed var(--accent);outline:1px solid #fff;z-index:10}
+.text-item .box-bar{position:absolute;top:-30px;left:50%;transform:translateX(-50%);display:none;align-items:center;gap:4px;background:#211c2c;color:#fff;padding:2px 6px;border-radius:999px;font-size:11px;line-height:1.2;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.22);z-index:20}
+.text-item.selected .box-bar{display:flex}
+.text-item .box-bar button{background:rgba(255,255,255,.16);color:#fff;padding:2px 6px;border-radius:999px;font-size:11px;line-height:1.2}
+.text-item .box-bar button:hover{background:var(--accent)}
+.text-item .box-bar span{padding:0 3px;color:#f7eaf0}
+.text-item .handle{position:absolute;width:14px;height:14px;background:var(--accent);border:2px solid white;right:-7px;bottom:-7px;border-radius:50%;display:none;cursor:nwse-resize;touch-action:none;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .text-item.selected .handle{display:block}
 .empty{color:#7d7383;text-align:center;max-width:260px;line-height:1.6;margin:auto}.empty .big{font-size:38px;margin-bottom:8px}
 .pages{display:flex;gap:8px;overflow:auto;padding:2px}.thumb{width:65px;height:78px;object-fit:cover;border:2px solid transparent;border-radius:7px;cursor:pointer;background:#eee;flex-shrink:0}.thumb.active{border-color:var(--accent)}
 .notice{background:var(--pink2);color:#70465f;padding:10px;border-radius:9px;font-size:12px;line-height:1.5}
 @media(max-width:980px){main{grid-template-columns:210px minmax(0,1fr)}.right{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:14px}.right h3{grid-column:1/-1}}
-@media(max-width:650px){header{padding:0 13px}main{display:flex;flex-direction:column;padding:10px}.left{order:2}.center{order:1}.right{order:3;display:block}.canvas-wrap{min-height:360px;max-height:72vh;padding:8px}.toolbar button{padding:8px;font-size:11px}}
+@media(max-width:650px){header{padding:8px 10px}.brand small{display:none}.header-actions button{padding:7px 8px;font-size:11px}main{display:flex;flex-direction:column;padding:10px}.left{order:2}.center{order:1}.right{order:3;display:block}.canvas-wrap{min-height:360px;max-height:72vh;padding:8px}.toolbar button{padding:8px;font-size:11px}}
 </style>
 </head>
 <body>
 <header>
  <div class="brand"><div class="logo">✦</div><div><strong>MangaType</strong><small>Manhwa Translation Studio</small></div></div>
- <div class="row" style="flex:0 1 auto"><button class="secondary" id="saveProject">Save project</button><button id="exportBtn">Export PNG</button><button id="exportZipBtn">Export ZIP</button></div>
+ <div class="header-actions"><button class="secondary" id="saveProject">Save</button><button id="exportBtn">Export PNG</button><button id="exportZipBtn">Export ZIP</button></div>
 </header>
 <main>
  <aside class="panel left">
@@ -60,7 +66,7 @@ main{max-width:1440px;margin:auto;padding:18px;display:grid;grid-template-column
    <div class="empty"><div class="big">▧</div><strong>Manhwa ပုံတင်ပါ</strong><br>ဘယ်ဘက်က Upload Manhwa Images ကိုနှိပ်ပြီး စတင်နိုင်ပါတယ်။</div>
    <div id="stage" hidden><img id="pageImage" alt="Manhwa page"><div id="overlay"></div></div>
   </div>
-  <div class="panel"><div class="row" style="justify-content:space-between"><strong style="font-size:13px">Editing tips</strong><span class="muted">Manual lettering</span></div><p class="muted">Add Text ကိုနှိပ်ပြီး ပုံပေါ်က နေရာကိုနှိပ်ပါ။ စာသားကို ဆွဲရွှေ့နိုင်ပြီး ညာဘက်မှာ စာလုံးပုံစံနဲ့ အကွက်အကျယ်ကို ချိန်နိုင်ပါတယ်။</p></div>
+  <div class="panel"><div class="row" style="justify-content:space-between"><strong style="font-size:13px">Editing tips</strong><span class="muted">Manual lettering</span></div><p class="muted">စာကွက်ကို ရွေးပြီး အပေါ်က A- / A+ ဖြင့် ဖောင့်ဆိုဒ်ချိန်နိုင်သလို၊ အောက်ညာဘက် handle ကို ဆွဲပြီး အကွက်အကျဉ်းအကျယ်နဲ့ ဖောင့်ဆိုဒ်ကို တစ်ခါတည်း ညှိနိုင်ပါတယ်။</p></div>
  </section>
  <aside class="panel right">
   <div>
@@ -93,13 +99,22 @@ function saveCurrent(){if(pages[current])pages[current].items=[...overlay.queryS
 function loadPage(i){saveCurrent();current=i;selected=null;const p=pages[i];img.src=p.url;stage.hidden=false;$('canvasWrap').querySelector('.empty')?.remove();img.onload=()=>{fitStage();renderItems();};$('pageStatus').textContent=`Page ${i+1} / ${pages.length}`;renderPages();history=[];historyIndex=-1;pushHistory()}
 function fitStage(){const naturalW=img.naturalWidth,naturalH=img.naturalHeight;if(!naturalW)return;const maxW=Math.max(220,$('canvasWrap').clientWidth-36);const baseW=Math.min(maxW,naturalW,900);const scale=(baseW/naturalW)*zoom;stage.style.width=(naturalW*scale)+'px';stage.style.height=(naturalH*scale)+'px';}
 function renderPages(){$('pages').innerHTML='';pages.forEach((p,i)=>{const t=document.createElement('img');t.className='thumb'+(i===current?' active':'');t.src=p.url;t.title='Page '+(i+1);t.onclick=()=>loadPage(i);$('pages').append(t)})}
+function setTextNodeKeepChrome(el,text){
+ const bar=el.querySelector('.box-bar');
+ const handle=el.querySelector('.handle');
+ el.textContent=text;
+ if(bar)el.append(bar);
+ if(handle)el.append(handle);
+}
 function applyItemStyle(el){
  const d=el.dataset;
  const bw=Math.max(10,Math.min(95,parseFloat(d.boxWidth)||28));
+ const fs=Math.max(8,Math.min(160,parseFloat(d.size)||24));
  d.boxWidth=bw;
+ d.size=fs;
  el.style.width=bw+'%';
  el.style.fontFamily=d.font==='customFont'?'UploadedCustom':d.font;
- el.style.fontSize=d.size+'px';
+ el.style.fontSize=fs+'px';
  el.style.color=d.color;
  el.style.background=d.bgOn==='true'?hexToRgba(d.bg,d.opacity/100):'transparent';
  el.style.fontWeight=d.bold==='true'?'bold':'normal';
@@ -107,11 +122,20 @@ function applyItemStyle(el){
  el.style.textAlign=d.align;
  el.style.lineHeight=d.line;
  el.style.transform=`rotate(${d.rotation}deg)`;
+ const lbl=el.querySelector('.box-bar .sz-lbl');
+ if(lbl)lbl.textContent=fs+'px';
+}
+function adjustItemFontSize(el,delta){
+ const next=Math.max(8,Math.min(160,(parseFloat(el.dataset.size)||24)+delta));
+ el.dataset.size=next;
+ applyItemStyle(el);
+ if(selected===el)$('fontSize').value=next;
+ saveCurrent();
+ pushHistory();
 }
 function makeItem(data={}){
  const el=document.createElement('div');
  el.className='text-item';
- el.textContent=data.text||'မြန်မာစာ';
  el.dataset.text=data.text||'မြန်မာစာ';
  el.dataset.boxWidth=data.w??data.boxWidth??28;
  el.dataset.font=data.font||'system-ui';
@@ -127,32 +151,70 @@ function makeItem(data={}){
  el.dataset.rotation=data.rotation||0;
  el.style.left=(data.x??35)+'%';
  el.style.top=(data.y??35)+'%';
- applyItemStyle(el);
+
+ const bar=document.createElement('div');
+ bar.className='box-bar';
+ const minusBtn=document.createElement('button');
+ minusBtn.type='button';
+ minusBtn.textContent='A−';
+ minusBtn.title='Decrease font size';
+ const szLbl=document.createElement('span');
+ szLbl.className='sz-lbl';
+ szLbl.textContent=(data.size||24)+'px';
+ const plusBtn=document.createElement('button');
+ plusBtn.type='button';
+ plusBtn.textContent='A+';
+ plusBtn.title='Increase font size';
+ bar.append(minusBtn,szLbl,plusBtn);
+
+ minusBtn.addEventListener('pointerdown',e=>e.stopPropagation());
+ plusBtn.addEventListener('pointerdown',e=>e.stopPropagation());
+ minusBtn.addEventListener('click',e=>{e.stopPropagation();selectItem(el);adjustItemFontSize(el,-2)});
+ plusBtn.addEventListener('click',e=>{e.stopPropagation();selectItem(el);adjustItemFontSize(el,2)});
+
  const h=document.createElement('span');
  h.className='handle';
- h.title='Drag to resize box width';
- el.append(h);
+ h.title='Drag to resize box width & font size';
+
+ el.append(bar,h);
+ setTextNodeKeepChrome(el,el.dataset.text);
+ applyItemStyle(el);
+
  h.addEventListener('pointerdown',e=>{
   e.stopPropagation();
   e.preventDefault();
   selectItem(el);
   const r=overlay.getBoundingClientRect();
-  resizeBox={el,startX:e.clientX,startW:parseFloat(el.dataset.boxWidth)||28,overlayW:r.width};
+  resizeBox={
+   el,
+   startX:e.clientX,
+   startW:parseFloat(el.dataset.boxWidth)||28,
+   startSize:parseFloat(el.dataset.size)||24,
+   overlayW:r.width
+  };
   h.setPointerCapture(e.pointerId);
  });
  h.addEventListener('pointermove',e=>{
   if(!resizeBox||resizeBox.el!==el)return;
   const deltaPct=((e.clientX-resizeBox.startX)/resizeBox.overlayW)*100;
   const nextW=Math.max(10,Math.min(95,Math.round(resizeBox.startW+deltaPct)));
+  const ratio=nextW/Math.max(10,resizeBox.startW);
+  const nextSize=Math.max(8,Math.min(160,Math.round(resizeBox.startSize*ratio)));
   el.dataset.boxWidth=nextW;
-  el.style.width=nextW+'%';
-  if(selected===el){$('boxWidth').value=nextW;$('boxWidthLabel').textContent=nextW+'%'}
+  el.dataset.size=nextSize;
+  applyItemStyle(el);
+  if(selected===el){
+   $('boxWidth').value=nextW;
+   $('boxWidthLabel').textContent=nextW+'%';
+   $('fontSize').value=nextSize;
+  }
  });
  h.addEventListener('pointerup',()=>{
   if(resizeBox?.el===el){resizeBox=null;saveCurrent();pushHistory()}
  });
+
  el.addEventListener('pointerdown',e=>{
-  if(e.target===h)return;
+  if(e.target===h||bar.contains(e.target))return;
   e.preventDefault();
   selectItem(el);
   drag={el,x:e.clientX,y:e.clientY,left:parseFloat(el.style.left),top:parseFloat(el.style.top)};
@@ -208,11 +270,7 @@ function applySettings(){
  d.opacity=$('bgOpacity').value;
  d.align=$('alignment').value;
  d.line=$('lineHeight').value;
- selected.textContent=d.text;
- const h=document.createElement('span');
- h.className='handle';
- h.title='Drag to resize box width';
- selected.append(h);
+ setTextNodeKeepChrome(selected,d.text);
  applyItemStyle(selected);
 }
 function hexToRgba(hex,a){const n=parseInt(hex.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}
@@ -253,10 +311,12 @@ async function renderPageCanvas(page){
  await new Promise((resolve,reject)=>{source.onload=resolve;source.onerror=reject});
  const c=document.createElement('canvas');c.width=source.naturalWidth;c.height=source.naturalHeight;
  const ctx=c.getContext('2d');ctx.drawImage(source,0,0,c.width,c.height);
+ const stageW=stage.clientWidth||c.width;
+ const uiToCanvas=c.width/stageW;
  for(const d of (page.items||[])){
   const x=(parseFloat(d.x)||0)/100*c.width,y=(parseFloat(d.y)||0)/100*c.height;
   const boxW=((parseFloat(d.boxWidth||d.w)||28)/100)*c.width;
-  const fs=parseFloat(d.size)||24;
+  const fs=(parseFloat(d.size)||24)*uiToCanvas;
   ctx.save();ctx.translate(x,y);ctx.rotate((parseFloat(d.rotation)||0)*Math.PI/180);
   ctx.font=`${d.italic==='true'?'italic ':''}${d.bold==='true'?'bold ':''}${fs}px "${d.font==='customFont'?'UploadedCustom':(d.font||'system-ui')}"`;
   const align=d.align||'center';
@@ -264,12 +324,12 @@ async function renderPageCanvas(page){
   const anchorX=align==='left'?0:(align==='right'?boxW:boxW/2);
   const paras=(d.text||'').split('\n');
   const wrapped=[];
-  for(const p of paras)wrapped.push(...wrapParagraph(ctx,p,Math.max(20,boxW-12)));
+  for(const p of paras)wrapped.push(...wrapParagraph(ctx,p,Math.max(20,boxW-12*uiToCanvas)));
   const lineH=fs*parseFloat(d.line||1.35);
   for(const line of wrapped){
    const m=ctx.measureText(line);
    const bx=align==='left'?anchorX:(align==='right'?anchorX-m.width:anchorX-m.width/2);
-   if(d.bgOn==='true'){ctx.fillStyle=hexToRgba(d.bg||'#ffffff',(parseFloat(d.opacity??100))/100);ctx.fillRect(bx-3,-2,m.width+6,lineH)}
+   if(d.bgOn==='true'){ctx.fillStyle=hexToRgba(d.bg||'#ffffff',(parseFloat(d.opacity??100))/100);ctx.fillRect(bx-3*uiToCanvas,-2*uiToCanvas,m.width+6*uiToCanvas,lineH)}
    ctx.fillStyle=d.color||'#222222';ctx.fillText(line,anchorX,0);ctx.translate(0,lineH);
   }
   ctx.restore();
